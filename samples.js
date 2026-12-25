@@ -1,7 +1,7 @@
 // Vêtements d'exemple, dessinés en SVG. Ils disparaissent via Réglages > Retirer les exemples.
 (() => {
   const plaid = (id, base, a, b) => `<pattern id="${id}" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="${base}"/><path d="M0 11H44M11 0V44" stroke="${a}" stroke-width="9" opacity=".55"/><path d="M0 32H44M32 0V44" stroke="${b}" stroke-width="3"/></pattern>`;
-  const svg = (w, h, body, defs = '') => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" viewBox="0 0 ${w} ${h}"><defs>${defs}</defs>${body}</svg>`);
+  const svg = (w, h, body, defs = '') => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" viewBox="0 0 ${w} ${h}"><defs>${defs}<filter id="v" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feDiffuseLighting in="b" surfaceScale="9" diffuseConstant="1.12" lighting-color="#fff" result="l"><feDistantLight azimuth="235" elevation="62"/></feDiffuseLighting><feComposite in="SourceGraphic" in2="l" operator="arithmetic" k1=".78" k2=".24" result="c"/><feComposite in="c" in2="SourceAlpha" operator="in"/></filter></defs><g filter="url(#v)">${body}</g></svg>`);
   const dark = 'rgba(30,5,12,.28)', light = 'rgba(255,255,255,.28)';
 
   const blazer = (fill, defs, btn) => svg(300, 280, `
@@ -48,26 +48,40 @@
     <path d="M122 220Q92 320 98 420M184 220Q212 320 200 422" stroke="${light}" stroke-width="8" fill="none" stroke-linecap="round"/>
     <path d="M98 176Q150 192 202 176M150 200Q142 320 150 430" stroke="${dark}" stroke-width="3" fill="none"/>`);
 
-  const jaune = plaid('j', '#f3c531', '#fff3c0', '#2b2320'), rouge = plaid('r', '#7c1830', '#a83a52', '#f0d9a8');
-  const it = (id, cat, nom, occ, img, color, motif = '') => ({ id: 'ex-' + id, cat, nom, occ, img, color, motif, exemple: true });
+  const manteau = c => svg(300, 330, `
+    <path d="M108 20L150 40L192 20L240 44L276 236L238 244L216 128L232 318H68L84 128L62 244L24 236L60 44Z" fill="${c}"/>
+    <path d="M108 20L88 84L112 90L104 104L150 170L196 104L188 90L212 84L192 20L150 40Z" fill="${c}" stroke="${dark}" stroke-width="2.5"/>
+    <path d="M150 170V318M76 196H224M76 212H224M94 240H124M176 240H206" stroke="${dark}" stroke-width="3" fill="none"/>
+    <rect x="138" y="191" width="26" height="26" rx="3" fill="none" stroke="#c9a15a" stroke-width="4"/><circle cx="128" cy="150" r="5" fill="${dark}"/><circle cx="172" cy="150" r="5" fill="${dark}"/>`);
+  const botte = c => svg(300, 250, `<g transform="translate(66 0) scale(.86)" opacity=".85"><path id="p" d="M60 14H140V140Q200 150 232 182Q242 200 236 212H128L120 194L104 194V222H64V170Q54 120 60 14Z" fill="${c}"/></g><g transform="translate(-14 22) scale(.96)"><path d="M60 14H140V140Q200 150 232 182Q242 200 236 212H128L120 194L104 194V222H64V170Q54 120 60 14Z" fill="${c}"/><path d="M132 30V136" stroke="#c9a15a" stroke-width="4"/></g>`);
+  const perles = () => svg(260, 220, Array.from({ length: 25 }, (_, i) => { const t = Math.PI * (i / 24), x = 130 - 96 * Math.cos(t), y = 24 + 160 * Math.sin(t); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(6 + 3.6 * Math.sin(t)).toFixed(1)}" fill="#fbf3e4" stroke="#d8c6a4"/>`; }).join(''));
+  const lunettes = c => svg(300, 130, `<path d="M22 40Q76 18 134 42Q136 104 88 108Q34 108 22 40ZM166 42Q224 18 278 40Q266 108 212 108Q164 104 166 42Z" fill="#43202a" stroke="${c}" stroke-width="10"/><path d="M134 50Q150 38 166 50" stroke="${c}" stroke-width="9" fill="none"/><path d="M48 48Q72 40 92 44M190 48Q214 40 236 44" stroke="rgba(255,255,255,.4)" stroke-width="6" stroke-linecap="round" fill="none"/>`);
+  const beret = c => svg(300, 180, `<path d="M36 112Q18 40 146 30Q288 26 270 108Q250 146 152 146Q60 148 36 112Z" fill="${c}"/><path d="M62 130Q150 156 246 128L240 152Q150 172 70 152Z" fill="${dark}"/><path d="M148 32L154 12" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`);
+
+  const jaune = plaid('j', '#e9bd3b', '#fbf0c8', '#2b2320'), rouge = plaid('r', '#7c1830', '#a83a52', '#f0d9a8');
+  const J = [46, .8, .57], B = [346, .67, .29], N = [337, .13, .13];
+  const it = (id, cat, nom, styles, chaud, img, color, plus = {}) => ({ id: 'ex-' + id, cat, nom, styles, chaud, img, color, color2: null, motif: false, exemple: true, ...plus });
   window.EXEMPLES = [
-    it('h1', 'haut', 'Blazer Cher', 'sortie', blazer('url(#j)', jaune, '#2b2320'), [46, .88, .57], 'jaune'),
-    it('h2', 'haut', 'Corset bordeaux', 'soiree', corset('#7c1830'), [346, .67, .29]),
-    it('h3', 'haut', 'T-shirt blanc', 'jour', tee('#fffdfb'), [30, .1, .98]),
-    it('h4', 'haut', 'Pull rose', 'jour', pull('#e79aac'), [346, .62, .75]),
-    it('h5', 'haut', 'Blazer carreaux', 'sortie', blazer('url(#r)', rouge, '#f0d9a8'), [346, .67, .29], 'rouge'),
-    it('b1', 'bas', 'Jupe Cher', 'sortie', jupe('url(#j)', jaune), [46, .88, .57], 'jaune'),
-    it('b2', 'bas', 'Jean brut', 'jour', pantalon('#34507a', '#d9a55a'), [216, .4, .34]),
-    it('b3', 'bas', 'Jupe satin', 'soiree', satin('#6b1228'), [345, .71, .25]),
-    it('b4', 'bas', 'Pantalon noir', 'soiree', pantalon('#221a1d', '#5d4c52'), [337, .13, .12]),
-    it('b5', 'bas', 'Jupe carreaux', 'sortie', jupe('url(#r)', rouge), [346, .67, .29], 'rouge'),
-    it('r1', 'robe', 'Robe bordeaux', 'soiree', robe('#7c1830'), [346, .67, .29]),
-    it('r2', 'robe', 'Robe noire', 'soiree', robe('#221a1d'), [337, .13, .12]),
-    it('c1', 'chaussures', 'Babies noires', 'sortie', babies('#2b2024'), [338, .15, .15]),
-    it('c2', 'chaussures', 'Escarpins bordeaux', 'soiree', escarpin('#7c1830'), [346, .67, .29]),
-    it('c3', 'chaussures', 'Baskets blanches', 'jour', basket('#f6eeee'), [0, .1, .95]),
-    it('s1', 'sac', 'Sac bordeaux', 'soiree', sac('#7c1830', '#e8c25a'), [346, .67, .29]),
-    it('s2', 'sac', 'Sac noir', 'jour', sac('#2b2024', '#e8c25a'), [338, .15, .15]),
-    it('s3', 'sac', 'Sac jaune', 'sortie', sac('#eebf35', '#fff3c0'), [45, .84, .57])
+    it('h1', 'haut', 'Blazer Cher', ['preppy', 'chic'], 1, blazer('url(#j)', jaune, '#2b2320'), J, { motif: true }),
+    it('h2', 'haut', 'Corset bordeaux', ['soiree'], 0, corset('#7c1830'), B),
+    it('h3', 'haut', 'T-shirt blanc', ['casual', 'sport'], 0, tee('#fdfaf5'), [38, .1, .97]),
+    it('h4', 'haut', 'Pull rose', ['casual', 'preppy'], 2, pull('#dfa0ac'), [349, .5, .75]),
+    it('b1', 'bas', 'Jupe Cher', ['preppy', 'chic'], 1, jupe('url(#j)', jaune), J, { motif: true }),
+    it('b2', 'bas', 'Jean brut', ['casual'], 1, pantalon('#34507a', '#d9a55a'), [216, .4, .34]),
+    it('b3', 'bas', 'Jupe satin', ['soiree', 'chic'], 0, satin('#6b1228'), [345, .71, .25]),
+    it('b4', 'bas', 'Pantalon noir', ['chic', 'soiree'], 1, pantalon('#2a2024', '#5d4c52'), N),
+    it('r1', 'robe', 'Robe bordeaux', ['soiree', 'chic'], 0, robe('#7c1830'), B),
+    it('r2', 'robe', 'Robe noire', ['soiree', 'chic'], 0, robe('#2a2024'), N),
+    it('c1', 'chaussures', 'Babies noires', ['preppy', 'chic'], 1, babies('#2b2024'), N),
+    it('c2', 'chaussures', 'Escarpins bordeaux', ['soiree', 'chic'], 0, escarpin('#7c1830'), B),
+    it('c3', 'chaussures', 'Baskets blanches', ['casual', 'sport'], 1, basket('#f6f0ea'), [30, .1, .95]),
+    it('c4', 'chaussures', 'Bottes noires', ['casual', 'chic'], 2, botte('#2b2024'), N, { pluie: true }),
+    it('v1', 'veste', 'Trench camel', ['chic', 'casual', 'preppy'], 1, manteau('#c39a68'), [33, .43, .59], { pluie: true }),
+    it('v2', 'veste', 'Manteau bordeaux', ['chic', 'soiree', 'preppy'], 2, manteau('#6b1228'), [345, .71, .25]),
+    it('s1', 'sac', 'Sac bordeaux', ['soiree', 'chic', 'preppy'], 1, sac('#7c1830', '#d9b26a'), B),
+    it('s2', 'sac', 'Sac noir', ['casual', 'chic'], 1, sac('#2b2024', '#d9b26a'), N),
+    it('a1', 'accessoire', 'Collier de perles', ['chic', 'soiree', 'preppy'], 1, perles(), [40, .3, .94]),
+    it('a2', 'accessoire', 'Lunettes noires', ['casual', 'chic'], 0, lunettes('#2b2024'), N),
+    it('a3', 'accessoire', 'Béret noir', ['preppy', 'casual'], 2, beret('#2b2024'), N)
   ];
 })();
