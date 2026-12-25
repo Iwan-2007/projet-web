@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mon dressing</title>
+<meta name="theme-color" content="#3a0817">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dressing">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="splash" aria-label="Accueil">
+  <div class="porte g"></div><div class="porte d"></div>
+  <div class="mot"><h1 id="hello"></h1><p id="message"></p><button class="btn jaune" id="open">Ouvrir mon dressing</button></div>
+</section>
+
+<header>
+  <h2 id="titre"></h2>
+  <nav>
+    <button data-vue="tenue" aria-current="page">Ma tenue</button>
+    <button data-vue="vetements">Mes vêtements</button>
+    <button data-vue="favoris">Mes looks</button>
+  </nav>
+  <button class="icone" id="reglages" aria-label="Réglages"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+</header>
+
+<main>
+  <section class="vue" id="tenue">
+    <div class="scene" id="scene"></div>
+    <aside>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <div class="choix" id="mode" role="group" aria-label="Type de tenue"><button data-mode="deux">Haut + bas</button><button data-mode="robe">Robe</button></div>
+      <label class="champ">Occasion<select id="occasion"></select></label>
+      <div class="rang sac" data-cat="sac"></div>
+      <button class="btn jaune" id="hasard">Habille-moi</button>
+      <button class="btn" id="garder">Garder ce look</button>
+      <a class="btn fin" id="musique" target="_blank" rel="noopener">Ma playlist</a>
+    </aside>
+  </section>
+  <section class="vue" id="vetements" hidden>
+    <div class="barre"><div class="filtres" id="filtres"></div><button class="btn jaune" id="ajouter">Ajouter un vêtement</button></div>
+    <div class="grille" id="grille"></div>
+  </section>
+  <section class="vue" id="favoris" hidden><div class="grille looks" id="looks"></div></section>
+</main>
+
+<dialog id="editeur"><form method="dialog">
+  <h3 id="edTitre"></h3>
+  <div class="edCorps">
+    <div>
+      <div class="apercu" id="apercu"><p>Prends une photo, choisis-en une, ou colle un vêtement découpé dans Photos.</p><img id="edImg" alt="Aperçu du vêtement" hidden></div>
+      <div class="ligne" id="sources"><label class="btn">Choisir une photo<input type="file" id="fichier" accept="image/*"></label><button type="button" class="btn" id="coller">Coller</button></div>
+    </div>
+    <div class="edChamps">
+      <div id="retouche" hidden>
+        <label class="coche"><input type="checkbox" id="fond"> Enlever le fond</label>
+        <label class="champ" id="tolChamp">Précision du fond<input type="range" id="tol" min="0" max="100" value="22"></label>
+        <label class="champ">Défroisser<input type="range" id="force" min="0" max="100" value="0"></label>
+        <button type="button" class="btn fin" id="avant">Maintenir pour voir l'avant</button>
+      </div>
+      <label class="champ">Nom<input id="edNom" maxlength="40" placeholder="Ex. Robe d'anniversaire"></label>
+      <label class="champ">Catégorie<select id="edCat"></select></label>
+      <label class="champ">Occasion<select id="edOcc"></select></label>
+    </div>
+  </div>
+  <div class="ligne fin"><button type="button" class="btn danger" id="supprimer">Supprimer</button><span></span><button type="button" class="btn" data-fermer>Annuler</button><button type="button" class="btn jaune" id="enregistrer">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="options"><form method="dialog">
+  <h3>Réglages</h3>
+  <label class="champ">Prénom<input id="oPrenom" maxlength="30"></label>
+  <label class="champ">Message d'accueil<textarea id="oMessage" rows="4" maxlength="400"></textarea></label>
+  <label class="champ">Lien de la playlist<input id="oMusique" type="url"></label>
+  <div class="ligne"><button type="button" class="btn" id="exporter">Sauvegarder mes vêtements</button><label class="btn">Restaurer<input type="file" id="importer" accept=".json,application/json"></label></div>
+  <button type="button" class="btn fin" id="viderEx">Retirer les exemples</button>
+  <div class="ligne fin"><span></span><button type="button" class="btn" data-fermer>Annuler</button><button type="button" class="btn jaune" id="oOk">Enregistrer</button></div>
+</form></dialog>
+<div id="toast" role="status"></div>
+<script src="image.js"></script><script src="samples.js"></script><script src="app.js"></script>
+</body>
+</html>
