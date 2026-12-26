@@ -355,7 +355,7 @@ function tenir(e, ms, faire) {
   e.addEventListener('keydown', x => { if (x.key === 'Enter') faire(); });
 }
 /* Referme les portes : l'accueil et la visite seront ceux d'une première ouverture. */
-function refermer() { $('#splash').classList.remove('ouvert'); vue('tenue'); Base.noter('visite', 0).catch(echec); }
+function refermer() { clearTimeout(finEntree); $('#splash').classList.remove('ouvert', 'lent', 'fini'); nPhrase = 0; Base.noter('phrase', 0).catch(echec); vue('tenue'); Base.noter('visite', 0).catch(echec); }
 let xoT = 0;
 function ouvrirLettre() { if (!regl.secret) return; xoT = Date.now(); $('#lTexte').textContent = regl.secret; $('#lSigne').textContent = regl.signature; $('#lettre').showModal(); $('.papier').scrollTop = 0; }
 
@@ -384,9 +384,27 @@ function montrerEtape(n) {
 }
 function lancerVisite() { mode = 'deux'; fixes.clear(); scene(); vue('tenue'); if (liste('haut').length < 2 || !de('bas').length) return toast('Ajoute d\'abord quelques hauts et bas, puis relance la visite.'); montrerEtape(0); }
 function finVisite() { etape = -1; $('#visite').hidden = true; Base.noter('visite', 1).catch(echec); }
-async function ouvrirPortes() {
-  if ($('#splash').classList.contains('ouvert')) return; $('#splash').classList.add('ouvert'); navigator.storage?.persist?.().catch(() => {}); Base.noter('ouverture', Date.now()).catch(() => {}); setTimeout(() => Photo('chauffer').catch(console.error), 4000);
-  const v = await Base.lire('visite').catch(() => 1); if (v !== 1 && regl.prenom) setTimeout(() => { if (!$('dialog[open]')) $('#bienvenue').showModal(); }, 1500);
+/* La phrase de l'enseigne : toujours la première au premier lancement, puis chacune son tour. */
+const PHRASES = ['Rien à te mettre ? As if!', 'Lumière, miroir, *.', 'Cher serait jalouse.', 'Blinding looks.', 'Et la star, c\'est toi.'];
+let nPhrase = 0;
+/* La tringle derrière les portes : ses vêtements, et ceux d'exemple seulement tant qu'elle en a moins de trois. */
+function garnir() {
+  const phrases = PHRASES.filter(p => regl.prenom || !p.includes('*')), phrase = phrases[nPhrase % phrases.length].replace('*', regl.prenom);
+  const haut = vets.filter(v => ['haut', 'robe', 'veste'].includes(v.cat)), siens = haut.filter(v => !v.exemple), l = (siens.length > 2 ? siens : haut).sort((a, b) => !!a.exemple - !!b.exemple || (b.favori === true) - (a.favori === true)), n = innerWidth < 600 ? 3 : innerWidth < 1000 ? 4 : 6, t = {};
+  const pris = l.filter(v => !v.exemple).slice(0, n); for (const v of l) if (pris.length < n && !pris.includes(v) && (t[v.cat] = (t[v.cat] || 0) + 1) < 4) pris.push(v);
+  const c = { haut: [], robe: [], veste: [] }; pris.forEach(v => c[v.cat].push(v)); const ordre = []; while (ordre.length < pris.length) for (const k in c) if (c[k].length) ordre.push(c[k].shift());
+  const bas = ['chaussures', 'sac', 'chaussures', 'sac', 'chaussures'].slice(0, innerWidth < 600 ? 3 : 5).map((c, i) => vets.filter(v => v.cat === c).sort((a, b) => !!a.exemple - !!b.exemple)[i >> 1]).filter(Boolean);
+  $('#dedans').replaceChildren(el('div', { id: 'enseigne', textContent: phrase }), el('div', { className: 'tringle' }), el('div', { className: 'portant' }, ...ordre.map((v, i) => { const d = el('div', { className: 'pendu', innerHTML: '<svg viewBox="0 0 100 52"><path d="M43 12a7 7 0 1 1 10 6q-3 2-3 7L92 48H8L50 25"/></svg>' }, el('img', { src: Vue.mini(v), alt: '' })); d.style.setProperty('--i', i); d.style.setProperty('--s', i % 2 ? -1 : 1); return d; })), el('div', { className: 'sol' }, ...bas.map(v => el('img', { src: Vue.mini(v), alt: '' }))));
+}
+let finEntree = 0;
+function entree() { // fin de l'ouverture : on libère tout, l'appli est dessous
+  clearTimeout(finEntree); const s = $('#splash'); if (!s.classList.contains('lent') || s.classList.contains('fini')) return; s.classList.add('fini'); $('#dedans').replaceChildren(); briller();
+}
+async function ouvrirPortes(complet = false) {
+  const s = $('#splash'); if (s.classList.contains('ouvert')) return; complet = complet === true && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if (complet) { garnir(); await Promise.race([Promise.all($$('#dedans img').map(i => i.decode().catch(() => {}))), pause(400)]); if (s.classList.contains('ouvert')) return; s.classList.add('lent'); finEntree = setTimeout(entree, 3800); Base.noter('phrase', ++nPhrase).catch(() => {}); }
+  s.classList.add('ouvert'); navigator.storage?.persist?.().catch(() => {}); Base.noter('ouverture', Date.now()).catch(() => {}); setTimeout(() => Photo('chauffer').catch(console.error), 4000);
+  const v = await Base.lire('visite').catch(() => 1); if (v !== 1 && regl.prenom) setTimeout(() => { if (!$('dialog[open]')) $('#bienvenue').showModal(); }, complet ? 4300 : 1500);
 }
 
 function vue(n) { if (n === 'looks' || n === 'garde') $('#' + n).scrollTop = 0; $$('.vue').forEach(v => v.hidden = v.id !== n); $$('nav button').forEach(b => b.dataset.vue === n ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); }
@@ -409,7 +427,7 @@ const options = (s, o) => $(s).append(...Object.entries(o).map(([value, textCont
   $('#cases').replaceChildren(...CASES.map(c => el('div', { className: 'case' }, carrousel(c), el('p'))));
   choix.sac = de('sac')[0]?.id ?? null; habiller(); scene(); lister(); listerLooks(); montrerMeteo(); pinceau(); $('#occasion').value = occ;
 
-  $('#splash').onclick = e => { if (!e.target.closest('#preparer')) ouvrirPortes(); }; $('#preparer').onclick = ouvrirCadeau;
+  $('#splash').onclick = e => { if ($('#splash').classList.contains('ouvert')) entree(); else if (!e.target.closest('#preparer')) ouvrirPortes(true); }; $('#preparer').onclick = ouvrirCadeau;
   $('#vOui').onclick = () => { $('#bienvenue').close(); lancerVisite(); }; $('#vNon').onclick = () => $('#bienvenue').close(); $('#vStop').onclick = finVisite; $('#vSuite').onclick = () => { if (ETAPES[etape].fin) { finVisite(); vue('garde'); editer(); } else montrerEtape(etape + 1); }; $('#revoir').onclick = () => { $('#options').close(); lancerVisite(); };
   $('#precedent').onclick = precedent; $('#q').oninput = e => { filtre.q = e.target.value; lister(); }; $('#q').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
   $$('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d && !['editeur', 'cadeau', 'options'].includes(d.id)) d.close(); }));
@@ -438,7 +456,8 @@ const options = (s, o) => $(s).append(...Object.entries(o).map(([value, textCont
   tenir($('#xo'), 900, ouvrirLettre); $('#xo').addEventListener('click', () => { if (regl.secret && !$('#lettre').open && Date.now() - xoT > 1500) toast('Garde le doigt appuyé, il y a quelque chose pour toi.'); }); tenir($('#oTitre'), 1200, ouvrirCadeau);
   addEventListener('resize', () => { placer(); if (!$('#cadre').hidden && ed.w) cadrer(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) { habiller(); majMeteo(); } });
   majMeteo();
+  nPhrase = await Base.lire('phrase').catch(() => 0) || 0;
   // Déjà ouverte aujourd'hui : les portes s'ouvrent toutes seules.
-  Base.lire('ouverture').then(t => { if (t && regl.prenom && new Date(t).toDateString() === new Date().toDateString()) setTimeout(ouvrirPortes, 900); }).catch(() => {});
+  Base.lire('ouverture').then(t => { if (t && regl.prenom && new Date(t).toDateString() === new Date().toDateString()) setTimeout(() => ouvrirPortes(true), 600); }).catch(() => {});
   if ('serviceWorker' in navigator && (location.hostname !== 'localhost' || location.search.includes('sw'))) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(console.error);
 })();
